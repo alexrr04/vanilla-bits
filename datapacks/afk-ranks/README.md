@@ -52,5 +52,6 @@ the scoreboards), then `/datapack disable` the pack or delete the zip.
 
 ## Test it
 
-Set `#threshold` to 10 in `config.mcfunction`, `/reload`, stand still for 10 seconds and look at the tab list: the tag
-must be gray. Move: it must turn back at once. Set the threshold back to 180.
+Without editing any file, set the threshold for the running server with
+`/scoreboard players set #threshold afk_ranks.cfg 10`, stand still for 10 seconds and look at the tab list: the tag
+must be gray. Move: it must turn back at once. `/reload` puts the value from `config.mcfunction` (180) back.

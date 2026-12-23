@@ -39,8 +39,10 @@ Every pack has its own `VERSION` (`X.Y.Z`) and a `## X.Y.Z` section in its `CHAN
 for new behaviour that keeps working configs working, major when a server has to change something.
 
 - Feature branches go by pull request into `develop`.
-- A **release** is a pull request `develop` -> `main`. CI (`version-bump`) fails it if the shipped files of a pack
-  (`pack.mcmeta`, `pack.png`, `data/`, `assets/`) changed without a higher `VERSION`.
+- A **release** is a branch `release/<pack>-<version>` cut from `develop` and opened as a pull request into `main`
+  (a fix for a released version uses `hotfix/<name>` from `main`). Never from `develop` itself: CI (`source-branch`)
+  only accepts `release/*` and `hotfix/*`. CI (`version-bump`) also fails the pull request if the shipped files of a
+  pack (`pack.mcmeta`, `pack.png`, `data/`, `assets/`) changed without a higher `VERSION`.
 - When it merges, the `Release` workflow builds the zips and publishes one GitHub release per pack version that does not
   exist yet. Nobody creates tags by hand. A second pull request `main` -> `develop` then brings the release commits back.
 
