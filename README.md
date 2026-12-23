@@ -7,7 +7,7 @@ Datapacks run on the server (or in a single-player world), resource packs are of
 
 | Pack | Kind | What it does | Latest release |
 |---|---|---|---|
-| _none yet_ | | | |
+| [afk-ranks](datapacks/afk-ranks) | Datapack | Turns the rank tag of an idle player gray, keeping the rank | [Releases](../../releases?q=afk-ranks) |
 
 ## Using a pack
 
