@@ -29,6 +29,8 @@ IPs, player names or anything specific to one server.
 
 - Branches: `main` (released), `develop` (integration), feature branches off `develop`.
 - Before a new branch: `git fetch --prune` and fast-forward local `develop` and `main`, then branch from `develop`.
-- PRs into `develop` from feature branches; PRs into `main` only from `develop`, `hotfix/*` or `release/*`.
+- PRs into `develop` from feature branches. PRs into `main` only from a `release/*` branch cut from `develop`
+  (name it `release/<pack>-<version>`, for example `release/afk-ranks-1.0.0`) or from `hotfix/*`; never from `develop`
+  itself (enforced in CI by `source-branch`). Merge release PRs with a merge commit.
 - Never push to `main` or `develop`; the owner reviews and merges. Open PRs with `--reviewer alexrr04`.
 - After a release, `sync-develop` opens a PR `main` -> `develop`; merge it with a merge commit, not squash.
