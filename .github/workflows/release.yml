@@ -1,0 +1,44 @@
+name: Release
+
+# After every push to main, publishes each pack whose release `<name>-v<version>` does not exist yet: builds the zip,
+# creates the tag on this commit and a GitHub release with the zip, its .sha256 and the pack's CHANGELOG section as
+# notes. Packs that are already released are skipped, so merging a release PR only publishes what it bumped, and
+# running the workflow again does nothing. Nobody tags by hand.
+
+on:
+    push:
+        branches: [main]
+    workflow_dispatch:
+
+permissions:
+    contents: write
+
+concurrency:
+    group: release
+
+jobs:
+    release:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v7
+
+            - name: Validate and build every pack
+              run: |
+                  python3 tools/packs.py check
+                  python3 tools/packs.py build --out dist
+
+            - name: Publish the new versions
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: |
+                  while read -r name version folder; do
+                      tag="$name-v$version"
+                      if gh release view "$tag" > /dev/null 2>&1; then
+                          echo "$tag is already released, skipping"
+                          continue
+                      fi
+                      python3 tools/packs.py notes "$name" > "dist/$tag.md"
+                      gh release create "$tag" "dist/$tag.zip" "dist/$tag.zip.sha256" \
+                          --target "$GITHUB_SHA" --title "$name $version" --notes-file "dist/$tag.md"
+                      echo "Released $tag"
+                  done < <(python3 tools/packs.py list)
