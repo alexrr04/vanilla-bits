@@ -1,0 +1,22 @@
+name: Sync develop
+
+# After every push to main (a release), opens a pull request main -> develop so develop gets the merge commits and
+# version bumps that only landed on main. The logic lives in the shared library alexrr04/workflows. Needs the repository
+# setting Settings > Actions > General > "Allow GitHub Actions to create and approve pull requests". Merge that pull
+# request with a merge commit (not squash), otherwise it comes back after every release.
+
+on:
+    push:
+        branches: [main]
+
+permissions:
+    contents: read
+
+jobs:
+    sync-develop:
+        permissions:
+            contents: read
+            pull-requests: write
+        uses: alexrr04/workflows/.github/workflows/sync-develop.yml@v1
+        with:
+            reviewers: alexrr04

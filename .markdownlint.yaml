@@ -1,0 +1,7 @@
+default: true
+MD013: false  # line length: tables and prose wrap freely
+MD024:
+    siblings_only: true  # the changelogs repeat "Added", "Changed"...
+MD033: false  # inline HTML allowed
+MD041: false
+MD060: false  # table pipe alignment
