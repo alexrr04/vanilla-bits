@@ -1,0 +1,61 @@
+name: CI
+
+# The generic checks live in the shared library alexrr04/workflows (pinned to the major tag v1); only what is specific
+# to this repo stays here. `lint-test` is a gate over them, so the required check name does not change.
+
+on:
+    pull_request:
+        branches: [main, develop]
+    push:
+        branches: [main, develop]
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+jobs:
+    yaml-lint:
+        uses: alexrr04/workflows/.github/workflows/yaml-lint.yml@v1
+
+    markdown-lint:
+        uses: alexrr04/workflows/.github/workflows/markdown-lint.yml@v1
+
+    packs:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v7
+
+            - name: Unit tests of tools/packs.py
+              run: python3 -m unittest discover -s tests
+
+            - name: Every pack is valid
+              run: python3 tools/packs.py check
+
+            - name: Every pack builds
+              run: python3 tools/packs.py build --out dist
+
+    lint-test:
+        if: always()
+        needs: [yaml-lint, markdown-lint, packs]
+        runs-on: ubuntu-latest
+        steps:
+            - name: All checks passed
+              env:
+                  NEEDS: ${{ toJSON(needs) }}
+              run: jq -e 'all(.[]; .result == "success")' <<< "$NEEDS"
+
+    # Only for pull requests into main: a release. Every pack whose shipped files changed needs a higher VERSION.
+    version-bump:
+        if: github.event_name == 'pull_request' && github.base_ref == 'main'
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  fetch-depth: 0
+
+            - name: Changed packs have a higher VERSION than on main
+              run: python3 tools/packs.py versions --base origin/main
+
+    source-branch:
+        if: github.event_name == 'pull_request' && github.base_ref == 'main'
+        uses: alexrr04/workflows/.github/workflows/source-branch.yml@v1
