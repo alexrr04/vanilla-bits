@@ -2,12 +2,12 @@
 """Checks, builds and lists the packs of this repository (Python standard library only).
 
 A pack is a folder `datapacks/<name>/` or `resourcepacks/<name>/` with `pack.mcmeta`, `VERSION` (X.Y.Z),
-`MINECRAFT` (`tested: <Minecraft version>`), `README.md` and `CHANGELOG.md` (one `## X.Y.Z` section per version).
+`MINECRAFT` (one `tested: <Minecraft version>` line per tested version), `README.md` and `CHANGELOG.md` (one `## X.Y.Z` section per version).
 Only `pack.mcmeta`, `pack.png`, `data/`, `assets/` and the root `LICENSE` go into the zip, so editing a README never
 needs a version bump.
 
 The Minecraft versions a pack supports come from the `min_format`/`max_format` of its `pack.mcmeta`, translated with
-`tools/mc_formats.json` (regenerate it with `tools/update_mc_formats.py`). `MINECRAFT` says which version it was
+`tools/mc_formats.json` (regenerate it with `tools/update_mc_formats.py`). `MINECRAFT` says which versions it was
 actually tested on. Both are written into the pack README and the root README table by `packs.py readme`.
 
     packs.py list                      one line per pack: name, version, folder
@@ -56,10 +56,14 @@ class Pack:
 
     @property
     def tested(self):
-        """The Minecraft version in `MINECRAFT`, or None."""
+        """The Minecraft versions in `MINECRAFT` (one `tested:` line each), or None when missing or malformed."""
         path = self.path / "MINECRAFT"
-        match = TESTED_RE.match(path.read_text(encoding="utf-8").strip()) if path.is_file() else None
-        return match.group(1) if match else None
+        if not path.is_file():
+            return None
+        matches = [TESTED_RE.match(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+        if not matches or not all(matches) or len({m.group(1) for m in matches}) != len(matches):
+            return None
+        return [m.group(1) for m in matches]
 
     def format_range(self):
         """(min, max) major pack format declared in pack.mcmeta, or None when missing or malformed."""
@@ -118,8 +122,8 @@ def support_line(pack, releases):
     versions = [r["version"] for r in supported_releases(pack, releases)]
     formats = f"{low}" if low == high else f"{low} to {high}"
     kind = "data pack" if pack.kind == "datapacks" else "resource pack"
-    return (f"**Minecraft:** {version_span(versions)} ({kind} format {formats}), "
-            f"tested on {pack.tested}.")
+    tested = ", ".join(pack.tested[:-1]) + " and " + pack.tested[-1] if len(pack.tested) > 1 else pack.tested[0]
+    return f"**Minecraft:** {version_span(versions)} ({kind} format {formats}), tested on {tested}."
 
 
 def parse_version(text):
@@ -217,9 +221,9 @@ def check_support(pack, releases, err):
     if declared is None:
         err("pack.mcmeta needs integer min_format and max_format (or pack_format) in the \"pack\" object, min <= max")
     if not (pack.path / "MINECRAFT").is_file():
-        err("MINECRAFT is missing (one line: 'tested: <Minecraft version>')")
+        err("MINECRAFT is missing (a line 'tested: <Minecraft version>' per tested version)")
     elif pack.tested is None:
-        err("MINECRAFT must be one line like 'tested: 26.3'")
+        err("MINECRAFT must be lines like 'tested: 26.3', one per version, without repeats")
     if declared is None:
         return
     key = FORMAT_KEY[pack.kind]
@@ -231,12 +235,13 @@ def check_support(pack, releases, err):
         err(f"min_format {declared[0]} is older than every release in tools/mc_formats.json")
     if pack.tested is None:
         return
-    tested = next((r for r in releases if r["version"] == pack.tested), None)
-    if tested is None:
-        err(f"tested version '{pack.tested}' is not in tools/mc_formats.json (releases only; update the table?)")
-    elif not declared[0] <= tested[key] <= declared[1]:
-        err(f"tested version {pack.tested} has format {tested[key]}, outside the declared "
-            f"{declared[0]} to {declared[1]}")
+    for version in pack.tested:
+        tested = next((r for r in releases if r["version"] == version), None)
+        if tested is None:
+            err(f"tested version '{version}' is not in tools/mc_formats.json (releases only; update the table?)")
+        elif not declared[0] <= tested[key] <= declared[1]:
+            err(f"tested version {version} has format {tested[key]}, outside the declared "
+                f"{declared[0]} to {declared[1]}")
 
 
 def check_pack(pack, releases=None):
@@ -385,7 +390,7 @@ def main(argv=None):
             return 0
         for row in report:
             span = version_span(row["supported"]) if row["supported"] else "none known"
-            print(f"{row['name']} {row['version']}: Minecraft {span}, tested on {row['tested']}")
+            print(f"{row['name']} {row['version']}: Minecraft {span}, tested on {', '.join(row['tested'] or [])}")
         return 0
     if args.command == "build":
         errors = check_all()

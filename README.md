@@ -22,7 +22,7 @@ tag is `<pack>-v<version>`, for example `afk-ranks-v1.0.0`.
 
 Each pack has its own README with what it needs (scoreboard or team names it expects). The **Minecraft** column above
 and the first lines of each pack README tell you which versions it supports (what its `pack.mcmeta` accepts) and which
-one it was tested on; the same line is at the top of every release's notes.
+the ones it was tested on; the same line is at the top of every release's notes.
 
 ## Repository layout
 
@@ -52,7 +52,7 @@ for new behaviour that keeps working configs working, major when a server has to
 ## Minecraft versions
 
 A pack supports the releases whose pack format is between `min_format` and `max_format` in its `pack.mcmeta`, and the
-file `MINECRAFT` (`tested: 26.3`) says which version it was actually tried on, so "declared" and "tested" are two
+file `MINECRAFT` (one `tested: 26.3` line per version) says which versions it was actually tried on, so "declared" and "tested" are two
 separate claims. The README texts are generated, so they cannot drift. After a new Minecraft release:
 
 ```bash

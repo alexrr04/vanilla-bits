@@ -104,6 +104,16 @@ class SupportTests(unittest.TestCase):
         self.assertEqual(packs.support_line(pack, packs.load_releases()),
                          "**Minecraft:** 26.3 to 26.4.1 (data pack format 121 to 129), tested on 26.3.")
 
+    def test_several_tested_versions(self):
+        (self.path / "MINECRAFT").write_text("tested: 26.3\ntested: 26.4\ntested: 26.4.1\n")
+        pack = packs.discover(self.root)[0]
+        self.assertTrue(packs.support_line(pack, packs.load_releases()).endswith("tested on 26.3, 26.4 and 26.4.1."))
+        packs.update_readmes(self.root)
+        self.assertEqual(self.errors(), [])
+        self.set_range(121, 121, tested="26.3")
+        (self.path / "MINECRAFT").write_text("tested: 26.3\ntested: 26.4\n")
+        self.assertTrue(any("tested version 26.4 has format 129" in e for e in self.errors()))
+
     def test_single_version_and_resource_pack_formats(self):
         self.set_range(121, 121)
         pack = packs.discover(self.root)[0]
@@ -116,7 +126,9 @@ class SupportTests(unittest.TestCase):
         (self.path / "MINECRAFT").unlink()
         self.assertTrue(any("MINECRAFT is missing" in e for e in self.errors()))
         (self.path / "MINECRAFT").write_text("26.3\n")
-        self.assertTrue(any("must be one line like" in e for e in self.errors()))
+        self.assertTrue(any("must be lines like" in e for e in self.errors()))
+        (self.path / "MINECRAFT").write_text("tested: 26.3\ntested: 26.3\n")
+        self.assertTrue(any("without repeats" in e for e in self.errors()))
 
     def test_tested_version_must_be_known_and_inside_the_range(self):
         self.set_range(121, 129, tested="99.9")
@@ -166,7 +178,7 @@ class SupportTests(unittest.TestCase):
         self.assertEqual(report[0]["name"], "demo")
         self.assertEqual((report[0]["min_format"], report[0]["max_format"]), (121, 129))
         self.assertEqual(report[0]["supported"], ["26.4.1", "26.4", "26.3"])
-        self.assertEqual(report[0]["tested"], "26.3")
+        self.assertEqual(report[0]["tested"], ["26.3"])
 
 
 class VersionBumpTests(unittest.TestCase):

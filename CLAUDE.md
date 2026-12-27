@@ -13,7 +13,7 @@ IPs, player names or anything specific to one server.
 - Own namespace per pack (`data/<pack-name>/`), and all scoreboards, teams and tags created by a pack start with its
   name, so packs never collide with each other or with Vanilla Tweaks.
 - Supported Minecraft versions: `pack.mcmeta` declares `min_format` and `max_format` (the range the pack accepts) and
-  `MINECRAFT` holds one line `tested: <version>` (what it was really tried on). `tools/mc_formats.json` translates
+  `MINECRAFT` has one `tested: <version>` line per version it was really tried on. `tools/mc_formats.json` translates
   formats into releases; after a new Minecraft release run `python3 tools/update_mc_formats.py`. The text in the pack
   README (between the `minecraft:start`/`end` comments) and the root README column are generated: run
   `python3 tools/packs.py readme`, never edit them by hand. `packs.py support --json` is the machine-readable form

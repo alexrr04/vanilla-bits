@@ -7,7 +7,7 @@ back to green the moment they move. The name itself is not touched, and neither 
 Vanilla only: no mods, nothing to install on the client.
 
 <!-- minecraft:start -->
-**Minecraft:** 26.3 to 26.4.1 (data pack format 121 to 129), tested on 26.3.
+**Minecraft:** 26.3 to 26.4.1 (data pack format 121 to 129), tested on 26.3, 26.4 and 26.4.1.
 <!-- minecraft:end -->
 
 ## How it works
