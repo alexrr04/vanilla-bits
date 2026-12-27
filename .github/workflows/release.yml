@@ -1,9 +1,10 @@
 name: Release
 
 # After every push to main, publishes each pack whose release `<name>-v<version>` does not exist yet: builds the zip,
-# creates the tag on this commit and a GitHub release with the zip, its .sha256 and the pack's CHANGELOG section as
-# notes. Packs that are already released are skipped, so merging a release PR only publishes what it bumped, and
-# running the workflow again does nothing. Nobody tags by hand.
+# creates the tag on this commit and a GitHub release with the zip, its .sha256 and, as notes, the supported and
+# tested Minecraft versions followed by the pack's CHANGELOG section. Packs that are already released are skipped,
+# so merging a release PR only publishes what it bumped, and running the workflow again does nothing. Nobody tags
+# by hand.
 
 on:
     push:
