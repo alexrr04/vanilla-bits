@@ -22,7 +22,7 @@ tag is `<pack>-v<version>`, for example `afk-ranks-v1.0.0`.
 
 Each pack has its own README with what it needs (scoreboard or team names it expects). The **Minecraft** column above
 and the first lines of each pack README tell you which versions it supports (what its `pack.mcmeta` accepts) and which
-the ones it was tested on; the same line is at the top of every release's notes.
+ones it was tested on; the same line is at the top of every release's notes.
 
 ## Repository layout
 
