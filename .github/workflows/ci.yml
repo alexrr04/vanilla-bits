@@ -56,6 +56,9 @@ jobs:
             - name: Changed packs have a higher VERSION than on main
               run: python3 tools/packs.py versions --base origin/main
 
+    # Releases come from a release/* branch cut from develop (hotfixes from hotfix/*), never from develop itself.
     source-branch:
         if: github.event_name == 'pull_request' && github.base_ref == 'main'
         uses: alexrr04/workflows/.github/workflows/source-branch.yml@v1
+        with:
+            allowed-sources: "release/* hotfix/*"

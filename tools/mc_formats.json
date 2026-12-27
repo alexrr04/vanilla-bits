@@ -1,0 +1,20 @@
+{
+    "releases": [
+        {"version": "26.4.1", "data": 129, "resource": 104},
+        {"version": "26.4", "data": 129, "resource": 104},
+        {"version": "26.3", "data": 121, "resource": 97},
+        {"version": "26.2", "data": 107, "resource": 88},
+        {"version": "26.1.2", "data": 101, "resource": 84},
+        {"version": "26.1.1", "data": 101, "resource": 84},
+        {"version": "26.1", "data": 101, "resource": 84},
+        {"version": "1.21.11", "data": 94, "resource": 75},
+        {"version": "1.21.10", "data": 88, "resource": 69},
+        {"version": "1.21.9", "data": 88, "resource": 69},
+        {"version": "1.21.8", "data": 81, "resource": 64},
+        {"version": "1.21.7", "data": 81, "resource": 64},
+        {"version": "1.21.6", "data": 80, "resource": 63},
+        {"version": "1.21.5", "data": 71, "resource": 55},
+        {"version": "1.21.4", "data": 61, "resource": 46},
+        {"version": "1.21.3", "data": 57, "resource": 42}
+    ]
+}

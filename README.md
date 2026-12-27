@@ -5,9 +5,9 @@ Datapacks run on the server (or in a single-player world), resource packs are of
 
 ## Packs
 
-| Pack | Kind | What it does | Latest release |
-|---|---|---|---|
-| [afk-ranks](datapacks/afk-ranks) | Datapack | Turns the rank tag of an idle player gray, keeping the rank | [Releases](../../releases?q=afk-ranks) |
+| Pack | Kind | Minecraft | What it does | Latest release |
+|---|---|---|---|---|
+| [afk-ranks](datapacks/afk-ranks) | Datapack | <!-- mc:afk-ranks -->26.3 to 26.4.1<!-- /mc:afk-ranks --> | Turns the rank tag of an idle player gray, keeping the rank | [Releases](../../releases?q=afk-ranks) |
 
 ## Using a pack
 
@@ -20,14 +20,17 @@ tag is `<pack>-v<version>`, for example `afk-ranks-v1.0.0`.
 - **Resource pack:** host the zip and set `resource-pack` and `resource-pack-sha1` in `server.properties`, or load it
   in the client's resource pack screen.
 
-Each pack has its own README with what it needs (Minecraft version, scoreboard or team names it expects).
+Each pack has its own README with what it needs (scoreboard or team names it expects). The **Minecraft** column above
+and the first lines of each pack README tell you which versions it supports (what its `pack.mcmeta` accepts) and which
+ones it was tested on; the same line is at the top of every release's notes.
 
 ## Repository layout
 
 ```text
-datapacks/<name>/        a datapack: pack.mcmeta, data/, VERSION, README.md, CHANGELOG.md
-resourcepacks/<name>/    a resource pack: pack.mcmeta, assets/, VERSION, README.md, CHANGELOG.md
+datapacks/<name>/        a datapack: pack.mcmeta, data/, VERSION, MINECRAFT, README.md, CHANGELOG.md
+resourcepacks/<name>/    a resource pack: pack.mcmeta, assets/, VERSION, MINECRAFT, README.md, CHANGELOG.md
 tools/packs.py           checks and builds the packs (Python standard library only)
+tools/mc_formats.json    pack format of every Minecraft release, to turn formats into versions
 tests/                   unit tests of tools/packs.py
 ```
 
@@ -39,16 +42,32 @@ Every pack has its own `VERSION` (`X.Y.Z`) and a `## X.Y.Z` section in its `CHAN
 for new behaviour that keeps working configs working, major when a server has to change something.
 
 - Feature branches go by pull request into `develop`.
-- A **release** is a pull request `develop` -> `main`. CI (`version-bump`) fails it if the shipped files of a pack
-  (`pack.mcmeta`, `pack.png`, `data/`, `assets/`) changed without a higher `VERSION`.
+- A **release** is a branch `release/<pack>-<version>` cut from `develop` and opened as a pull request into `main`
+  (a fix for a released version uses `hotfix/<name>` from `main`). Never from `develop` itself: CI (`source-branch`)
+  only accepts `release/*` and `hotfix/*`. CI (`version-bump`) also fails the pull request if the shipped files of a
+  pack (`pack.mcmeta`, `pack.png`, `data/`, `assets/`) changed without a higher `VERSION`.
 - When it merges, the `Release` workflow builds the zips and publishes one GitHub release per pack version that does not
   exist yet. Nobody creates tags by hand. A second pull request `main` -> `develop` then brings the release commits back.
+
+## Minecraft versions
+
+A pack supports the releases whose pack format is between `min_format` and `max_format` in its `pack.mcmeta`, and the
+file `MINECRAFT` (one `tested: 26.3` line per version) says which versions it was actually tried on, so "declared" and "tested" are two
+separate claims. The README texts are generated, so they cannot drift. After a new Minecraft release:
+
+```bash
+python3 tools/update_mc_formats.py   # adds the new release to tools/mc_formats.json
+python3 tools/packs.py support       # which versions each pack covers now
+python3 tools/packs.py readme        # rewrites the generated README text
+```
+
+`python3 tools/packs.py support --json` prints the same for other tools, for example an update watcher.
 
 ## Development
 
 ```bash
 python3 -m unittest discover -s tests    # tests of the tooling
-python3 tools/packs.py check             # every pack is valid
+python3 tools/packs.py check             # every pack is valid, Minecraft support text up to date
 python3 tools/packs.py build --out dist  # builds dist/<name>-v<version>.zip and its .sha256
 pre-commit run --all-files               # yamllint and file hygiene
 ```
