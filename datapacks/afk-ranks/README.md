@@ -6,6 +6,10 @@ back to green the moment they move. The name itself is not touched, and neither 
 
 Vanilla only: no mods, nothing to install on the client.
 
+<!-- minecraft:start -->
+**Minecraft:** 26.3 to 26.4.1 (data pack format 121 to 129), tested on 26.3.
+<!-- minecraft:end -->
+
 ## How it works
 
 Rank tags are team prefixes. A player can only be in one team, so this pack does not put idle players into a single
@@ -23,8 +27,8 @@ Players who are not in one of the listed teams are left alone. A player who logs
 
 - The rank teams must already exist and have the players in them (this pack does not create or fill them).
 - The prefix of each rank team must match what you write in `ranks.mcfunction`, because the pack cannot read it.
-- Written for Minecraft 26.3 (data pack format 121). `pack.mcmeta` accepts formats 121 to 129, like the Vanilla Tweaks
-  packs, so newer versions do not show the "made for another version" warning; test it on a newer version before
+- The versions above are what `pack.mcmeta` accepts (like the Vanilla Tweaks packs, so newer versions do not show the
+  "made for another version" warning); "tested on" is the version it was actually tried on. Test a newer version before
   relying on it.
 
 ## Settings
